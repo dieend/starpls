@@ -845,6 +845,98 @@ pub(crate) fn builtin_types_query(db: &dyn Db, defs: BuiltinDefs) -> BuiltinType
     BuiltinTypes::new(db, types)
 }
 
+#[allow(dead_code)] // Used by resolver in next step (starpls-3sl.3)
+pub(crate) fn custom_builtin_globals(db: &dyn Db) -> Option<APIGlobals> {
+    let defs = db.get_custom_builtins()?;
+    Some(custom_builtin_globals_query(db, defs))
+}
+
+#[salsa::tracked]
+pub(crate) fn custom_builtin_globals_query(db: &dyn Db, defs: BuiltinDefs) -> APIGlobals {
+    let builtins = defs.builtins(db);
+    let mut functions = FxHashMap::default();
+    let mut variables = FxHashMap::default();
+
+    for value in builtins.global.iter() {
+        if value.name.is_empty() {
+            continue;
+        }
+        match &value.callable {
+            Some(callable) => {
+                functions.insert(
+                    value.name.clone(),
+                    builtin_function(db, &value.name, callable, &value.doc, None),
+                );
+            }
+            None => {
+                variables.insert(value.name.clone(), parse_type_ref(&value.r#type));
+            }
+        }
+    }
+
+    APIGlobals {
+        functions,
+        variables,
+    }
+}
+
+#[allow(dead_code)] // Used by type resolver in next step (starpls-3sl.4)
+pub(crate) fn custom_builtin_types(db: &dyn Db) -> Option<BuiltinTypes> {
+    let defs = db.get_custom_builtins()?;
+    Some(custom_builtin_types_query(db, defs))
+}
+
+#[salsa::tracked]
+pub(crate) fn custom_builtin_types_query(db: &dyn Db, defs: BuiltinDefs) -> BuiltinTypes {
+    let mut types = FxHashMap::default();
+    let builtins = defs.builtins(db);
+
+    for type_ in builtins.r#type.iter() {
+        if type_.name.is_empty() {
+            continue;
+        }
+
+        let mut fields = Vec::new();
+        let mut methods = Vec::new();
+
+        for field in type_.field.iter() {
+            if let Some(callable) = &field.callable {
+                methods.push(builtin_function(
+                    db,
+                    &field.name,
+                    callable,
+                    &field.doc,
+                    Some(&type_.name),
+                ));
+            } else {
+                fields.push(BuiltinField {
+                    name: Name::from_str(&field.name),
+                    type_ref: parse_type_ref(&field.r#type),
+                    doc: field.doc.clone(),
+                });
+            }
+        }
+
+        types.insert(
+            type_.name.clone(),
+            TyKind::BuiltinType(
+                BuiltinType::new(
+                    db,
+                    Name::from_str(&type_.name),
+                    fields,
+                    methods,
+                    type_.doc.clone(),
+                    None,
+                ),
+                None,
+            )
+            .intern(),
+        );
+    }
+
+    BuiltinTypes::new(db, types)
+}
+
 fn builtin_function(
     db: &dyn Db,
     name: &str,
