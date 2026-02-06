@@ -140,6 +140,19 @@ impl Server {
         analysis.set_all_workspace_targets(targets);
         analysis.set_builtin_defs(load_bazel_builtins(), bazel_cx.rules);
 
+        // Load custom builtins if specified.
+        if let Some(ref path) = config.args.custom_builtins {
+            match load_custom_builtins(path) {
+                Ok(builtins) => {
+                    info!("loaded custom builtins from {:?}", path);
+                    analysis.set_custom_builtins(builtins);
+                }
+                Err(err) => {
+                    error!("failed to load custom builtins from {:?}: {}", path, err);
+                }
+            }
+        }
+
         // Check for a prelude file. We skip verifying that `//tools/build_tools` is actually a package (i.e.
         // that it actually contains a `BUILD.bazel`) file for simplicity.
         if let Ok((prelude, contents)) = load_bazel_prelude(&bazel_cx.info.workspace) {
@@ -367,6 +380,11 @@ pub(crate) fn load_bazel_builtins() -> Builtins {
 
     // We want to crash if the bundled protobuf file is ever invalid.
     decode_builtins(&data[..]).expect("bug: invalid builtin.pb")
+}
+
+fn load_custom_builtins(path: impl AsRef<Path>) -> anyhow::Result<Builtins> {
+    let data = fs::read(path)?;
+    decode_builtins(&data)
 }
 
 pub(crate) fn load_bazel_build_language(client: &dyn BazelClient) -> anyhow::Result<Builtins> {

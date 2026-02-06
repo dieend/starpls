@@ -37,6 +37,11 @@ pub(crate) struct ServerCommand {
     )]
     pub(crate) goto_definition_skip_re_exports: bool,
 
+    /// Path to a custom builtins .pb file (protobuf-encoded builtin.Builtins).
+    /// Used to provide completions and type checking for non-Bazel builtins.
+    #[clap(long = "custom_builtins")]
+    pub(crate) custom_builtins: Option<String>,
+
     /// After receiving an edit event, the amount of time in milliseconds
     /// the server will wait for additional events before running analysis
     #[clap(long = "analysis_debounce_interval", default_value_t = 250)]
