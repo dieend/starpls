@@ -3,3 +3,6 @@
 # Make sure .star files always have LF line endings, since the parser tests
 # are snapshot tests and therefore depend on the content being the same.
 *.star text eol=lf
+
+# Use bd merge for beads JSONL files
+.beads/issues.jsonl merge=beads
