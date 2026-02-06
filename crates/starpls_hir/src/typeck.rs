@@ -1917,13 +1917,18 @@ impl<'a, 'b> TypeRefResolver<'a, 'b> {
                 }
                 None => TyKind::Tuple(Tuple::Variable(Ty::unknown())).intern(),
             },
-            name => match builtin_types.types(self.db).get(name).cloned() {
-                Some(ty) => ty,
-                None => {
+            name => builtin_types
+                .types(self.db)
+                .get(name)
+                .cloned()
+                .or_else(|| {
+                    builtins::custom_builtin_types(self.db)
+                        .and_then(|ct| ct.types(self.db).get(name).cloned())
+                })
+                .unwrap_or_else(|| {
                     self.errors.push(format!("Unknown type \"{}\"", name));
                     types.unknown.clone()
-                }
-            },
+                }),
         }
     }
 

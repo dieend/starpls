@@ -879,7 +879,6 @@ pub(crate) fn custom_builtin_globals_query(db: &dyn Db, defs: BuiltinDefs) -> AP
     }
 }
 
-#[allow(dead_code)] // Used by type resolver in next step (starpls-3sl.4)
 pub(crate) fn custom_builtin_types(db: &dyn Db) -> Option<BuiltinTypes> {
     let defs = db.get_custom_builtins()?;
     Some(custom_builtin_types_query(db, defs))
