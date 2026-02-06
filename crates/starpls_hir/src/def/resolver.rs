@@ -20,6 +20,7 @@ use crate::def::ExprId;
 use crate::def::ModuleSourceMap;
 use crate::source_map;
 use crate::typeck::builtins::builtin_globals;
+use crate::typeck::builtins::custom_builtin_globals;
 use crate::typeck::builtins::APIGlobals;
 use crate::typeck::intrinsics::intrinsic_functions;
 use crate::Db;
@@ -143,6 +144,7 @@ impl<'a> Resolver<'a> {
                 .map(ScopeDef::IntrinsicFunction)
         })
         .or_else(|| self.resolve_name_in_builtin_globals(name))
+        .or_else(|| self.resolve_name_in_custom_globals(name))
     }
 
     fn resolve_name_in_builtin_globals(&self, name: &Name) -> Option<ScopeDef> {
@@ -174,6 +176,22 @@ impl<'a> Resolver<'a> {
             APIContext::Workspace => resolve_in_api_globals(globals.workspace_globals(self.db)),
             _ => None,
         })
+    }
+
+    fn resolve_name_in_custom_globals(&self, name: &Name) -> Option<ScopeDef> {
+        let globals = custom_builtin_globals(self.db)?;
+        globals
+            .functions
+            .get(name.as_str())
+            .copied()
+            .map(ScopeDef::BuiltinFunction)
+            .or_else(|| {
+                globals
+                    .variables
+                    .get(name.as_str())
+                    .cloned()
+                    .map(ScopeDef::BuiltinVariable)
+            })
     }
 
     pub(crate) fn names(&self) -> FxHashMap<Name, ScopeDef> {
@@ -242,6 +260,11 @@ impl<'a> Resolver<'a> {
                 APIContext::Workspace => add_builtins(builtin_globals.workspace_globals(self.db)),
                 _ => {}
             }
+        }
+
+        // Add names from custom builtins.
+        if let Some(custom_globals) = custom_builtin_globals(self.db) {
+            add_builtins(&custom_globals);
         }
 
         names
