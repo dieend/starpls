@@ -59,6 +59,7 @@ pub type Cancellable<T> = Result<T, Cancelled>;
 #[salsa::db(starpls_common::Jar, starpls_hir::Jar)]
 pub(crate) struct Database {
     builtin_defs: Arc<DashMap<Dialect, BuiltinDefs>>,
+    custom_builtin_defs: Option<BuiltinDefs>,
     storage: salsa::Storage<Self>,
     files: Arc<DashMap<FileId, File>>,
     loader: Arc<dyn FileLoader>,
@@ -94,6 +95,7 @@ impl salsa::ParallelDatabase for Database {
     fn snapshot(&self) -> salsa::Snapshot<Self> {
         salsa::Snapshot::new(Database {
             builtin_defs: self.builtin_defs.clone(),
+            custom_builtin_defs: self.custom_builtin_defs,
             files: self.files.clone(),
             gcx: self.gcx.clone(),
             loader: self.loader.clone(),
@@ -223,6 +225,14 @@ impl starpls_hir::Db for Database {
             ))
     }
 
+    fn set_custom_builtins(&mut self, builtins: Builtins) {
+        self.custom_builtin_defs = Some(BuiltinDefs::new(self, builtins, Builtins::default()));
+    }
+
+    fn get_custom_builtins(&self) -> Option<BuiltinDefs> {
+        self.custom_builtin_defs
+    }
+
     fn set_bazel_prelude_file(&mut self, file_id: FileId) {
         self.prelude_file = Some(file_id)
     }
@@ -297,6 +307,7 @@ impl Analysis {
         Self {
             db: Database {
                 builtin_defs: Default::default(),
+                custom_builtin_defs: None,
                 files: Default::default(),
                 gcx: Arc::new(GlobalContext::new(options)),
                 storage: Default::default(),
@@ -319,6 +330,10 @@ impl Analysis {
 
     pub fn set_builtin_defs(&mut self, builtins: Builtins, rules: Builtins) {
         self.db.set_builtin_defs(Dialect::Bazel, builtins, rules);
+    }
+
+    pub fn set_custom_builtins(&mut self, builtins: Builtins) {
+        self.db.set_custom_builtins(builtins);
     }
 
     pub fn set_bazel_prelude_file(&mut self, file_id: FileId) {

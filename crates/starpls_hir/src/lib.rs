@@ -111,6 +111,8 @@ pub trait Db: salsa::DbWithJar<Jar> + starpls_common::Db {
     fn gcx(&self) -> &GlobalContext;
     fn set_builtin_defs(&mut self, dialect: Dialect, builtins: Builtins, rules: Builtins);
     fn get_builtin_defs(&self, dialect: &Dialect) -> BuiltinDefs;
+    fn set_custom_builtins(&mut self, builtins: Builtins);
+    fn get_custom_builtins(&self) -> Option<BuiltinDefs>;
     fn set_bazel_prelude_file(&mut self, file_id: FileId);
     fn get_bazel_prelude_file(&self) -> Option<FileId>;
     fn set_all_workspace_targets(&mut self, targets: Vec<String>);

@@ -28,6 +28,7 @@ use crate::InferenceOptions;
 #[salsa::db(starpls_common::Jar, crate::Jar)]
 pub(crate) struct TestDatabase {
     builtin_defs: Arc<DashMap<Dialect, BuiltinDefs>>,
+    custom_builtin_defs: Option<BuiltinDefs>,
     storage: salsa::Storage<Self>,
     files: Arc<DashMap<FileId, File>>,
     prelude_file: Option<FileId>,
@@ -118,6 +119,14 @@ impl crate::Db for TestDatabase {
                 Builtins::default(),
                 Builtins::default(),
             ))
+    }
+
+    fn set_custom_builtins(&mut self, builtins: Builtins) {
+        self.custom_builtin_defs = Some(BuiltinDefs::new(self, builtins, Builtins::default()));
+    }
+
+    fn get_custom_builtins(&self) -> Option<BuiltinDefs> {
+        self.custom_builtin_defs
     }
 
     fn set_bazel_prelude_file(&mut self, file_id: FileId) {
