@@ -1,0 +1,63 @@
+// Copyright 2018 The Bazel Authors. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//    http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// Proto that exposes all BUILD and Starlark builtin symbols.
+//
+// The API exporter is used for code completion in Cider.
+
+syntax = "proto3";
+package builtin;
+
+option go_package = "maestro-starpls-gen/proto/builtin";
+
+// Top-level object for all BUILD and Starlark builtin modules.
+message Builtins {
+  repeated Type type = 1;
+  repeated Value global = 2;
+}
+
+message Type {
+  string name = 1;
+  repeated Value field = 2;
+  string doc = 3;
+}
+
+enum ApiContext {
+  ALL = 0;
+  BZL = 1;
+  BUILD = 2;
+}
+
+message Value {
+  string name = 1;
+  string type = 2;
+  Callable callable = 3;
+  string doc = 4;
+  ApiContext api_context = 5;
+}
+
+message Callable {
+  repeated Param param = 1;
+  string return_type = 2;
+}
+
+message Param {
+  string name = 1;
+  string type = 2;
+  string doc = 3;
+  string default_value = 4;
+  bool is_mandatory = 5;
+  bool is_star_arg = 6;
+  bool is_star_star_arg = 7;
+}

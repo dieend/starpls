@@ -1,4 +1,38 @@
-# Starpls
+# Starpls (Maestro Fork)
+
+This is a fork of [starpls](https://github.com/withered-magic/starpls), a language server for [Starlark](https://github.com/bazelbuild/starlark). This fork adds support for custom builtins, enabling IDE features (completions, hover, diagnostics) for Maestro's Starlark modules.
+
+## Fork Changes
+
+- **`--custom_builtins` flag**: Load a protobuf-encoded builtins file to provide completions and type checking for non-Bazel builtins (e.g. Maestro modules like `history`, `command`, `noderegistry`).
+- **Custom builtins pipeline**: Separate Salsa queries for custom types/globals that bypass Bazel-specific deny lists and provider handling.
+- **Upstream**: [withered-magic/starpls](https://github.com/withered-magic/starpls)
+
+### Generating the builtins file
+
+Use the `starpls-gen` tool (in the Maestro repo at `tools/starpls-gen/`) to convert Maestro's JSON module documentation to the protobuf format starpls expects:
+
+```bash
+# Generate JSON docs from Maestro
+go run ./src/maestro/cmd/docs -out docs.json
+
+# Convert to protobuf
+cd tools/starpls-gen
+go run . -input ../../docs.json -output builtins.pb
+```
+
+Then configure VS Code to use it:
+
+```json
+{
+    "bazel.lsp.args": ["server", "--custom_builtins", "/path/to/builtins.pb"]
+}
+```
+
+---
+
+## Original README
+
 `starpls` is a language server for [Starlark](https://github.com/bazelbuild/starlark), the configuration language used by Bazel and Buck2.
 
 ## Installation

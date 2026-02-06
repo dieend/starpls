@@ -1,0 +1,35 @@
+[
+  {
+    "name": "command",
+    "doc": "Command module for executing system commands",
+    "constants": [{"name": "MAX_RETRIES", "type": "int", "doc": "Maximum retry count"}],
+    "functions": [{
+      "name": "execute",
+      "doc": "Execute a command on a node",
+      "params": [
+        {"name": "node_id", "type": "string", "doc": "Target node ID", "optional": false},
+        {"name": "timeout", "type": "string", "doc": "Timeout duration", "optional": true}
+      ],
+      "returns": [{"name": "result", "type": "command.ExecuteCommandResult", "doc": "Command result"}]
+    }],
+    "types": [{
+      "name": "command.ExecuteCommandResult",
+      "doc": "Result of command execution",
+      "attributes": [
+        {"name": "exit_code", "type": "int", "doc": "Process exit code"},
+        {"name": "stdout", "type": "string", "doc": "Standard output"}
+      ],
+      "functions": []
+    }]
+  },
+  {
+    "name": "",
+    "doc": "",
+    "constants": [],
+    "functions": [
+      {"name": "print", "doc": "Print values to output", "params": [{"name": "args", "type": "any", "doc": "Values to print"}], "returns": [{"name": "", "type": "None", "doc": ""}]},
+      {"name": "len", "doc": "Get length of a collection", "params": [{"name": "obj", "type": "any", "doc": "Object to measure"}], "returns": [{"name": "", "type": "int", "doc": ""}]}
+    ],
+    "types": []
+  }
+]
